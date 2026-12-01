@@ -231,3 +231,28 @@ salve esse valor no secret `EMAIL_SENHA`.
 O agendamento do GitHub Actions usa UTC e pode iniciar alguns minutos depois do
 horário previsto em períodos de alta demanda. O cron configurado corresponde ao
 horário de Brasília enquanto o fuso permanecer em UTC-3.
+
+## Relatórios locais de medição e demanda
+
+Na pasta `Copel`, use o Python instalado (por exemplo, `py -3.12`). Os
+ambientes antigos `.cadastro-venv` e `.base-update-venv` podem apontar para
+instalações de outro computador.
+
+```powershell
+py -3.12 BI-Cadastro/cadastro_pipeline.py
+py -3.12 Cadastro/compile_history.py --input-dir Cadastro --output-dir Cadastro/history_output
+py -3.12 Cadastro/analyze_conflicts.py --output-dir Cadastro/history_output
+py -3.12 BI-Cadastro/gerar_relatorio_medicao.py
+py -3.12 Demanda_Fator_Carga/gerar_demanda_fator_carga.py
+py -3.12 Demanda_Fator_Carga/exportar_excel.py
+```
+
+Os dois geradores de medição leem o cadastro mais recente em `Cadastro/`.
+A continuidade atualiza `BI-Cadastro/relatorio_medicao`; o cache incremental
+reconhece arquivos transferidos entre computadores pelo nome, pasta de origem,
+tamanho e data de modificação. Demanda usa as UCs com etapa válida da base BI,
+deduplica leituras sobrepostas e produz
+`Demanda_Fator_Carga/demanda_fator_carga_mensal.csv`. A exportação gera
+`Demanda_Fator_Carga/demanda_fator_de_carga_atual.xlsx`, com demanda máxima
+na madrugada, fora da madrugada e fator de carga mensal. Meses em andamento
+representam somente as leituras disponíveis. Preserve os relatórios datados.

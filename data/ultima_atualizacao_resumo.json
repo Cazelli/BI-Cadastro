@@ -1,14 +1,14 @@
 {
-  "arquivo_origem": "mdm-sandbox_clientes_novo-20261102-20261102.csv",
-  "periodo_inicio": "20261102",
-  "periodo_fim": "20261102",
-  "data_gd": "2026-10-30",
-  "data_ultimo_arquivo_gd": "2026-10-30",
+  "arquivo_origem": "mdm-sandbox_clientes_novo-20261122-20261122.csv",
+  "periodo_inicio": "20261122",
+  "periodo_fim": "20261122",
+  "data_gd": "2026-11-06",
+  "data_ultimo_arquivo_gd": "2026-11-06",
   "lote_gd_incompleto": false,
   "total_base": 238,
-  "eventos_historicos": 259,
-  "alertas": 1,
-  "eventos_gd_2026": 227,
+  "eventos_historicos": 264,
+  "alertas": 4,
+  "eventos_gd_2026": 230,
   "ucs_revisao_gd": 2,
   "ucs_registros_gd_unificados": 1,
   "divergencias_baseline": 14,
@@ -87,6 +87,27 @@
       "data": "2026-10-30",
       "tipo": "UC",
       "sha256": "505daadea1b298ee92356c65aa3277638d570618a1c2214ac2b627e29c7742a4",
+      "status": "COMPLETO"
+    },
+    {
+      "arquivo": "2026-11-06-consulta_BEN.csv",
+      "data": "2026-11-06",
+      "tipo": "BEN",
+      "sha256": "29263c7f263170dd8dee7947519d94d5ec3865c957efb89936e0e7ac3547b38a",
+      "status": "COMPLETO"
+    },
+    {
+      "arquivo": "2026-11-06-consulta_GD.csv",
+      "data": "2026-11-06",
+      "tipo": "GD",
+      "sha256": "ecf30507438195c9ef7e49d99ef4f997cb9f73c03f126e6fc247e62d1e85f9c1",
+      "status": "COMPLETO"
+    },
+    {
+      "arquivo": "2026-11-06-consulta_UC.csv",
+      "data": "2026-11-06",
+      "tipo": "UC",
+      "sha256": "6cd95fea659fe492d0534caec7680a35581ed8816b9279f437bf42f5fb2563c2",
       "status": "COMPLETO"
     },
     {
@@ -1385,10 +1406,115 @@
       "status": "INCLUIDO"
     },
     {
+      "arquivo": "mdm-sandbox_clientes_novo-20261103-20261105.csv",
+      "data": "2026-11-05",
+      "tipo": "MDM",
+      "sha256": "a0e9f0ab4e9a1084bdabc1950d82a82b7b0e433bfd3adaba38120872acd8c489",
+      "status": "INCLUIDO"
+    },
+    {
+      "arquivo": "mdm-sandbox_clientes_novo-20261106-20261106.csv",
+      "data": "2026-11-06",
+      "tipo": "MDM",
+      "sha256": "a0e9f0ab4e9a1084bdabc1950d82a82b7b0e433bfd3adaba38120872acd8c489",
+      "status": "INCLUIDO"
+    },
+    {
+      "arquivo": "mdm-sandbox_clientes_novo-20261107-20261107.csv",
+      "data": "2026-11-07",
+      "tipo": "MDM",
+      "sha256": "a0e9f0ab4e9a1084bdabc1950d82a82b7b0e433bfd3adaba38120872acd8c489",
+      "status": "INCLUIDO"
+    },
+    {
+      "arquivo": "mdm-sandbox_clientes_novo-20261108-20261108.csv",
+      "data": "2026-11-08",
+      "tipo": "MDM",
+      "sha256": "92ecae5f34ebe040259b02514e13bb0c4b6f056ec6956908332746a46470c2c8",
+      "status": "INCLUIDO"
+    },
+    {
+      "arquivo": "mdm-sandbox_clientes_novo-20261109-20261111.csv",
+      "data": "2026-11-11",
+      "tipo": "MDM",
+      "sha256": "19a549d7744be9d2cfbde71a7a833068e0fd22cb730d69f2fc0a6681a7eb5636",
+      "status": "INCLUIDO"
+    },
+    {
+      "arquivo": "mdm-sandbox_clientes_novo-20261112-20261112.csv",
+      "data": "2026-11-12",
+      "tipo": "MDM",
+      "sha256": "87d229fcf218d376d97d5e6b7cfc3d0a66db8727ecf8f79358ce3ee5fd756d6d",
+      "status": "INCLUIDO"
+    },
+    {
+      "arquivo": "mdm-sandbox_clientes_novo-20261113-20261113.csv",
+      "data": "2026-11-13",
+      "tipo": "MDM",
+      "sha256": "fbe037e08cf52548922ef4271a1fd41ff122fa8a095a65ca12cd3e4ee500096b",
+      "status": "INCLUIDO"
+    },
+    {
+      "arquivo": "mdm-sandbox_clientes_novo-20261114-20261114.csv",
+      "data": "2026-11-14",
+      "tipo": "MDM",
+      "sha256": "7e819909a74013ce02eb4971fcb8903b81c9abdd68925762cab91bd910608081",
+      "status": "INCLUIDO"
+    },
+    {
+      "arquivo": "mdm-sandbox_clientes_novo-20261115-20261116.csv",
+      "data": "2026-11-16",
+      "tipo": "MDM",
+      "sha256": "776cc916db1d8ecc511658e94539e9c16596a343bc1b04a0b8ae34d7beb08d34",
+      "status": "INCLUIDO"
+    },
+    {
+      "arquivo": "mdm-sandbox_clientes_novo-20261117-20261117.csv",
+      "data": "2026-11-17",
+      "tipo": "MDM",
+      "sha256": "07d86b4b2735d29025ee834ee1111804c23fb1858ff49455b10895c7d45910fe",
+      "status": "INCLUIDO"
+    },
+    {
+      "arquivo": "mdm-sandbox_clientes_novo-20261118-20261118.csv",
+      "data": "2026-11-18",
+      "tipo": "MDM",
+      "sha256": "1f444629d1be4258370f7e753b91ddfe042c58fed655d780ce3be7665d65eeee",
+      "status": "INCLUIDO"
+    },
+    {
+      "arquivo": "mdm-sandbox_clientes_novo-20261119-20261119.csv",
+      "data": "2026-11-19",
+      "tipo": "MDM",
+      "sha256": "ecbddf08fc89026763c4a7ce3f7d7fca21915010c12b09f0fbabd440e4f0ebcc",
+      "status": "INCLUIDO"
+    },
+    {
+      "arquivo": "mdm-sandbox_clientes_novo-20261120-20261120.csv",
+      "data": "2026-11-20",
+      "tipo": "MDM",
+      "sha256": "bad54767e7e3d09ced54cd47e5b3c264d81148b35391a2f0e8e03dfa1fe537c1",
+      "status": "INCLUIDO"
+    },
+    {
+      "arquivo": "mdm-sandbox_clientes_novo-20261121-20261121.csv",
+      "data": "2026-11-21",
+      "tipo": "MDM",
+      "sha256": "bad54767e7e3d09ced54cd47e5b3c264d81148b35391a2f0e8e03dfa1fe537c1",
+      "status": "INCLUIDO"
+    },
+    {
+      "arquivo": "mdm-sandbox_clientes_novo-20261122-20261122.csv",
+      "data": "2026-11-22",
+      "tipo": "MDM",
+      "sha256": "e55c652654502d93559452e415dc2322b7df8c165c40d8c1705a3baf2f7e468f",
+      "status": "INCLUIDO"
+    },
+    {
       "arquivo": "Amostra Final - Tarifa Mobiflex - 21.07.2026.xlsx",
       "data": "2025-12-31",
       "tipo": "AMOSTRA",
-      "sha256": "e5b3c3914b7d4dd54af6bf6a6233636bf85e10336a23dafd35102338e80ca1f8",
+      "sha256": "fa35ae0430d0f34c7353c4c8327e9266376b995737d1360c3e8622c23013d244",
       "status": "AUDITORIA"
     },
     {
@@ -1403,6 +1529,6 @@
   "experimento_inicio": "2026-03-01",
   "regra_ausencia": "Ausência não comprova encerramento; nenhuma exclusão automática.",
   "baseline_limite": "Classificação/potência retrospectivas conforme primeiro export GD; sem histórico de vigência destes campos.",
-  "celulas_alteradas_base_completa": 759,
+  "celulas_alteradas_base_completa": 1683,
   "ucs_base_completa_atualizadas": 238
 }
