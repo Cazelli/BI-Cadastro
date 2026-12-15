@@ -2,8 +2,8 @@ name: Monitor Streamlit
 
 on:
   schedule:
-    # 00:01, 06:01, 12:01 e 18:01 em America/Sao_Paulo (UTC-3).
-    - cron: "1 3,9,15,21 * * *"
+    # A cada duas horas, fora do pico de início da hora (horário UTC).
+    - cron: "23 */2 * * *"
   workflow_dispatch:
 
 permissions:
@@ -17,7 +17,7 @@ jobs:
   monitor:
     # Playwright 1.53 supports Ubuntu 24.04; keep the runner OS pinned.
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
 
     steps:
       - name: Baixar o repositório

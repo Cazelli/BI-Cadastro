@@ -147,16 +147,30 @@ async def confirm_page_is_available(page: Page) -> None:
         raise RuntimeError("A página respondeu, mas não apresentou conteúdo.")
 
 
-async def wait_until_app_is_ready(page: Page) -> None:
-    # Não depende de seletores internos do Streamlit, que podem mudar e não
-    # existem na tela de login. Aguarda o botão de suspensão desaparecer e
-    # aceita como disponível qualquer página válida do app ou de autenticação.
-    for _ in range(24):
+async def wait_until_app_is_ready(page: Page) -> bool:
+    # A rendered app proves that a Streamlit session was established.
+    # A nonempty HTML shell or the Community Cloud sign-in page does not.
+    woke_app = False
+    for _ in range(36):
+        wake_button = await find_wake_button(page)
+        if wake_button is not None:
+            await wake_button.click(timeout=15_000)
+            woke_app = True
+        if await page.locator('[data-testid="stAppViewContainer"]').count():
+            content = page.locator('[data-testid="stAppViewContainer"]')
+            if await content.is_visible() and (await content.inner_text()).strip():
+                if await page.locator('[data-testid="stException"]').count():
+                    raise RuntimeError("O app carregou com uma exceção do Streamlit.")
+                await confirm_page_is_available(page)
+                # Keep the actual browser session connected briefly.
+                await page.wait_for_timeout(15_000)
+                return woke_app
         await page.wait_for_timeout(5_000)
-        if await find_wake_button(page) is None:
-            await confirm_page_is_available(page)
-            return
-    raise RuntimeError("O app continuou na tela de suspensão por 120 segundos.")
+    raise RuntimeError(
+        "Não foi possível confirmar uma sessão do app em 180 segundos. "
+        "Verifique a captura: o app pode estar suspenso, carregando ou "
+        "exigindo autenticação do Streamlit Community Cloud."
+    )
 
 
 async def check_site() -> str:
@@ -178,21 +192,16 @@ async def check_site() -> str:
             if response is not None and response.status >= 400:
                 raise RuntimeError(f"O site retornou HTTP {response.status}.")
 
-            # A tela de suspensão do Streamlit pode ser renderizada alguns
-            # segundos depois do primeiro HTML.
-            await page.wait_for_timeout(5_000)
-            wake_button = await find_wake_button(page)
-            if wake_button is None:
-                await confirm_page_is_available(page)
-                print(f"[{format_time(current_time())}] App ativo.")
-                return "active"
-
-            print(f"[{format_time(current_time())}] App dormindo; despertando.")
-            await wake_button.click(timeout=15_000)
-            await wait_until_app_is_ready(page)
-            send_wake_email(detected_at)
-            print(f"[{format_time(current_time())}] App despertado; e-mail enviado.")
-            return "awakened"
+            woke_app = await wait_until_app_is_ready(page)
+            if woke_app:
+                try:
+                    send_wake_email(detected_at)
+                except Exception as email_error:
+                    print(f"App despertado, mas o e-mail falhou: {email_error}")
+                print(f"[{format_time(current_time())}] App despertado e confirmado.")
+                return "awakened"
+            print(f"[{format_time(current_time())}] Sessão do app confirmada.")
+            return "active"
         except Exception:
             try:
                 await page.screenshot(path=str(SCREENSHOT_PATH), full_page=True)
@@ -205,18 +214,24 @@ async def check_site() -> str:
 
 async def main() -> int:
     detected_at = current_time()
-    try:
-        await check_site()
-        return 0
-    except Exception as error:
-        error_message = f"{type(error).__name__}: {error}"
-        print(f"[{format_time(current_time())}] ERRO: {error_message}")
+    for attempt in range(1, 4):
         try:
-            send_error_email(detected_at, error_message)
-            print("E-mail de erro enviado.")
-        except Exception as email_error:
-            print(f"Falha adicional ao enviar o e-mail: {email_error}")
-        return 1
+            await check_site()
+            return 0
+        except Exception as error:
+            error_message = f"{type(error).__name__}: {error}"
+            print(
+                f"[{format_time(current_time())}] "
+                f"Tentativa {attempt}/3 falhou: {error_message}"
+            )
+            if attempt < 3:
+                await asyncio.sleep(15)
+    try:
+        send_error_email(detected_at, error_message)
+        print("E-mail de erro enviado.")
+    except Exception as email_error:
+        print(f"Falha adicional ao enviar o e-mail: {email_error}")
+    return 1
 
 
 if __name__ == "__main__":
