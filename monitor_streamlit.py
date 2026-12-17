@@ -5,13 +5,14 @@ import html
 import os
 import smtplib
 import sys
+from time import monotonic
 from datetime import datetime
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from playwright.async_api import Locator, Page, async_playwright
+from playwright.async_api import Frame, Locator, Page, async_playwright
 
 
 URL = os.getenv(
@@ -113,7 +114,7 @@ def send_error_email(detected_at: datetime, error: str) -> None:
     )
 
 
-async def find_wake_button(page: Page) -> Locator | None:
+async def find_wake_button(page: Page | Frame) -> Locator | None:
     for name in WAKE_BUTTON_NAMES:
         button = page.get_by_role("button", name=name, exact=False)
         if await button.count() and await button.first.is_visible():
@@ -121,13 +122,13 @@ async def find_wake_button(page: Page) -> Locator | None:
     return None
 
 
-async def page_summary(page: Page) -> tuple[str, str]:
+async def page_summary(page: Page | Frame) -> tuple[str, str]:
     title = (await page.title()).strip()
     body = (await page.locator("body").inner_text(timeout=15_000)).strip()
     return title, body
 
 
-async def confirm_page_is_available(page: Page) -> None:
+async def confirm_page_is_available(page: Page | Frame) -> None:
     title, body = await page_summary(page)
     normalized_content = f"{title}\n{body}".lower()
     print(
@@ -151,17 +152,25 @@ async def wait_until_app_is_ready(page: Page) -> bool:
     # A rendered app proves that a Streamlit session was established.
     # A nonempty HTML shell or the Community Cloud sign-in page does not.
     woke_app = False
-    for _ in range(36):
-        wake_button = await find_wake_button(page)
-        if wake_button is not None:
-            await wake_button.click(timeout=15_000)
-            woke_app = True
-        if await page.locator('[data-testid="stAppViewContainer"]').count():
-            content = page.locator('[data-testid="stAppViewContainer"]')
+    deadline = monotonic() + 180
+    while monotonic() < deadline:
+        # Community Cloud can embed the actual app in an iframe. The outer
+        # page alone cannot establish whether the Streamlit session is ready.
+        for frame in page.frames:
+            if frame.is_detached():
+                continue
+            wake_button = await find_wake_button(frame)
+            if wake_button is not None:
+                await wake_button.click(timeout=15_000)
+                woke_app = True
+                break  # Clicking can replace the frame tree.
+            if await frame.locator('[data-testid="stException"]').count():
+                raise RuntimeError("O app carregou com uma exceção do Streamlit.")
+            content = frame.locator('[data-testid="stAppViewContainer"]').first
+            if not await content.count():
+                continue
             if await content.is_visible() and (await content.inner_text()).strip():
-                if await page.locator('[data-testid="stException"]').count():
-                    raise RuntimeError("O app carregou com uma exceção do Streamlit.")
-                await confirm_page_is_available(page)
+                await confirm_page_is_available(frame)
                 # Keep the actual browser session connected briefly.
                 await page.wait_for_timeout(15_000)
                 return woke_app
@@ -203,6 +212,17 @@ async def check_site() -> str:
             print(f"[{format_time(current_time())}] Sessão do app confirmada.")
             return "active"
         except Exception:
+            # Record every frame so a Cloud login, sleeping screen, or failed
+            # app connection is distinguishable in the Actions logs.
+            for frame in page.frames:
+                try:
+                    title, body = await page_summary(frame)
+                    print(
+                        f"Diagnóstico: URL={frame.url}; título={title!r}; "
+                        f"conteúdo={body[:1000]!r}"
+                    )
+                except Exception as diagnostic_error:
+                    print(f"Não foi possível inspecionar frame: {diagnostic_error}")
             try:
                 await page.screenshot(path=str(SCREENSHOT_PATH), full_page=True)
             except Exception as screenshot_error:
